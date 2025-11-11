@@ -1,98 +1,75 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React from 'react';
+import { View, Text, ScrollView } from 'react-native';
+import { styled } from 'nativewind';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { api } from '@/lib/api';
+import { useFocusEffect } from 'expo-router';
+import { tokens } from '@/theme/tokens';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const Root = styled(ScrollView);
+const Title = styled(Text);
+const Subtitle = styled(Text);
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [stats, setStats] = React.useState<{ totalSensors: number; activeSensors: number; totalReadings: number } | null>(null);
+  useFocusEffect(
+    React.useCallback(() => {
+      let mounted = true;
+      api.getStats().then((s) => mounted && setStats(s));
+      return () => {
+        mounted = false;
+      };
+    }, [])
+  );
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  return (
+    <Root className="flex-1 bg-background" contentContainerStyle={{ padding: 16, gap: 16 }}>
+      <View className="relative overflow-visible">
+        <Animated.View
+          entering={FadeInDown.duration(600)}
+          className="rounded-2xl p-6 bg-white shadow-soft border border-[color:var(--tw-color-border)]"
+        >
+          <Title className="text-3xl font-bold text-foreground mb-2">
+            Détectez tôt. Agissez vite.
+          </Title>
+          <Subtitle className="text-[color:var(--tw-color-muted-foreground)] mb-4">
+            Surveillance des eaux usées par capteurs IoT et IA Gemini pour alerte précoce.
+          </Subtitle>
+          <Button title="Analyser avec l’IA" onPress={() => {}} />
+        </Animated.View>
+        <View
+          style={{
+            position: 'absolute',
+            top: -20,
+            left: -20,
+            right: -20,
+            bottom: -20,
+            borderRadius: 24,
+            shadowColor: tokens.colors.ring,
+            shadowOpacity: 0.25,
+            shadowRadius: 24,
+          }}
+        />
+      </View>
+
+      <View className="flex-row gap-3">
+        <Card title="Capteurs IoT" subtitle="Mesures en continu" />
+        <Card title="IA Gemini" subtitle="Analyses avancées" />
+        <Card title="Alertes précoces" subtitle="Décisions rapides" />
+      </View>
+
+      <Card title="Statistiques">
+        <View className="flex-row justify-between">
+          <Text className="text-foreground font-semibold">Capteurs</Text>
+          <Text className="text-foreground">{stats?.activeSensors ?? '—'} / {stats?.totalSensors ?? '—'}</Text>
+        </View>
+        <View className="flex-row justify-between mt-2">
+          <Text className="text-foreground font-semibold">Lectures totales</Text>
+          <Text className="text-foreground">{stats?.totalReadings ?? '—'}</Text>
+        </View>
+      </Card>
+    </Root>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});

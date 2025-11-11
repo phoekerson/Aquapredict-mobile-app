@@ -1,24 +1,34 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
+import React from 'react';
+import { View, Text } from 'react-native';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { isDemoMode } from '@/lib/api';
 
 export const unstable_settings = {
   anchor: '(tabs)',
 };
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const [demo, setDemo] = React.useState(false);
+  React.useEffect(() => {
+    const id = setInterval(() => setDemo(isDemoMode()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
+    <ThemeProvider value={DefaultTheme}>
+      <Stack screenOptions={{ headerStyle: { backgroundColor: 'white' }, contentStyle: { backgroundColor: 'white' } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
       </Stack>
-      <StatusBar style="auto" />
+      {demo ? (
+        <View style={{ position: 'absolute', top: 40, alignSelf: 'center', backgroundColor: 'hsl(142 30% 94%)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 }}>
+          <Text style={{ color: 'hsl(142 72% 7%)', fontWeight: '600' }}>Mode démo</Text>
+        </View>
+      ) : null}
+      <StatusBar style="dark" />
     </ThemeProvider>
   );
 }

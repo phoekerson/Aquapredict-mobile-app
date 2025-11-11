@@ -1,50 +1,56 @@
-# Welcome to your Expo app 👋
+# AquaPredict (React Native + Expo)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Application mobile iOS/Android “AquaPredict” (dashboard d’alerte épidémique) inspirée de la web app Next.js.
 
-## Get started
+## Stack
+- Expo SDK 54, TypeScript strict
+- Navigation: Expo Router (s’appuie sur React Navigation)
+- UI: NativeWind (Tailwind RN) + composants maison
+- Graphiques: react-native-svg + victory-native
+- Animations: Reanimated + Moti
+- Fichiers: expo-document-picker
+- HTTP: axios + interceptors
+- Stockage: expo-secure-store (tokens) + AsyncStorage (cache)
+- Env: expo-constants + variables publiques
+- Validation: zod
+- Tests: jest-expo + React Native Testing Library
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+## Installation
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Si nécessaire, configurez les variables d’environnement:
+- EXPO_PUBLIC_API_URL
+- EXPO_PUBLIC_GEMINI_API_KEY (si le client doit appeler directement une IA; sinon la clé reste côté serveur)
 
-## Learn more
+Vous pouvez aussi définir `extra.API_URL` dans `app.json` (injecté depuis env).
 
-To learn more about developing your project with Expo, look at the following resources:
+## Lancer l’app
+```bash
+npx expo start
+```
+Ouvrez dans Expo Go, un émulateur Android ou un simulateur iOS.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## API attendue (compat Next.js)
+- GET /api/stats
+- GET/POST /api/sensors
+- GET/POST /api/sensors/:id/readings?hours=24&limit=50
+- GET/POST /api/analysis
+- GET/PATCH /api/alerts
+- POST /api/ai/chat
+- POST /api/ai/analyze-file (FormData: file)
 
-## Join the community
+Fallback démo automatique si l’API est indisponible. Une bannière “Mode démo” s’affiche.
 
-Join our community of developers creating universal apps.
+## Tests
+```bash
+npm test
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Palette (clair uniquement)
+- --primary: hsl(142 71% 45%); --primary-foreground: hsl(0 0% 100%)
+- --background: hsl(0 0% 100%); --foreground: hsl(142 72% 7%)
+- --secondary: hsl(142 30% 94%); --secondary-foreground: hsl(142 72% 7%)
+- --muted: hsl(142 30% 96%); --muted-foreground: hsl(142 15% 35%)
+- --border/input: hsl(142 30% 90%); --ring: hsl(142 71% 45%)
